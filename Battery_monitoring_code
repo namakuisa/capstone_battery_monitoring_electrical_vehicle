@@ -4,30 +4,24 @@
 #include <SoftwareSerial.h>
 #include <TinyGPS++.h>
 
-// =================================================================
-// == KONFIGURASI PENGGUNA (MQTT & WIFI) ==
-// =================================================================
-const char* ssid = "GratisX6";
-const char* password = "hehehehe";
-const char* mqtt_server = "b2768521dac84b908c1d7eb68bf58c97.s1.eu.hivemq.cloud";
-const char* mqtt_user = "coba1";
-const char* mqtt_pass = "IsaMaliki12";
+// Konfigurasi pengguna
+const char* ssid = "username_ssid";
+const char* password = "password";
+const char* mqtt_server = "domain_server";
+const char* mqtt_user = "username";
+const char* mqtt_pass = "password";
 const int mqtt_port = 8883;
 
 const char* pub_topic = "baterai/status";
 const char* sub_topic = "baterai/perintah";
 
-// =================================================================
-// == KONFIGURASI GPS (SOFTWARE SERIAL) ==
-// =================================================================
+// Konfigurasi GPS
 // Pin SoftwareSerial: D6 = GPIO12 (RX), D5 = GPIO14 (TX)
 SoftwareSerial ss(12, 14);
 TinyGPSPlus gps;
 const long gpsBaudRate = 9600;
 
-// =================================================================
-// == KONFIGURASI BATERAI DAN PIN ==
-// =================================================================
+// Konfigurasi baterai dan pin
 const int analogPin = A0; 		        // Pin analog (Pembacaan Tegangan)
 const float maxNodeMCUVoltage = 3.3; 	// Tegangan maks NodeMCU (3.3V)
 const float voltageDividerRatio = 16.0; // Rasio Pembagi Tegangan
@@ -36,9 +30,7 @@ const float voltageDividerRatio = 16.0; // Rasio Pembagi Tegangan
 const float maxBatteryVoltage = 54.6; // Tegangan penuh (sekitar 13S Li-ion)
 const float minBatteryVoltage = 40.0; // Tegangan kosong / cut-off
 
-// =================================================================
-// == VARIABEL GLOBAL ==
-// =================================================================
+// Variabel global
 float batteryVoltage = 0.0; 	// Tegangan baterai aktual
 int batteryPercentage = 0; 	    // Persentase baterai (0-100)
 float currentLatitude = 0.0;    // Latitude GPS
@@ -52,7 +44,7 @@ WiFiClientSecure espClient;
 PubSubClient client(espClient);
 
 
-// --- DEKLARASI FUNGSI ---
+// Deklarasi fungsi
 void setup_wifi();
 void reconnect();
 void callback(char* topic, byte* payload, unsigned int length);
@@ -60,7 +52,7 @@ void read_battery_status();
 void read_gps_data();
 void publish_status();
 
-// ---------------------- SETUP ----------------------
+// Fungsi utama (setup)
 void setup() {
 	Serial.begin(9600); 	// Serial Monitor
 	ss.begin(gpsBaudRate); 	// Serial untuk modul GPS
@@ -81,7 +73,7 @@ void setup() {
 	Serial.println("Waiting for GPS signal...");
 }
 
-// ---------------------- LOOP ----------------------
+// Loop
 void loop() {
 	if (!client.connected()) {
 		reconnect();
@@ -107,11 +99,9 @@ void loop() {
 	}
 }
 
-// ---------------------- IMPLEMENTASI FUNGSI KHUSUS ----------------------
+// Implementasi fungsi
 
-/**
- * @brief Menghubungkan ke jaringan WiFi.
- */
+// Menghubungkan ke wifi
 void setup_wifi() {
 	delay(10);
 	Serial.println("\nMenghubungkan ke WiFi...");
@@ -129,9 +119,7 @@ void setup_wifi() {
 	Serial.println(WiFi.localIP());
 }
 
-/**
- * @brief Dipanggil setiap kali ada pesan MQTT masuk ke topik yang di-subscribe.
- */
+// Fungsi dipanggil setiap kali ada pesan MQTT masuk ke topik yang di-subscribe.
 void callback(char* topic, byte* payload, unsigned int length) {
 	Serial.print("Pesan diterima di topik [");
 	Serial.print(topic);
@@ -157,9 +145,7 @@ void callback(char* topic, byte* payload, unsigned int length) {
 	}
 }
 
-/**
- * @brief Mencoba menyambung ulang koneksi ke MQTT broker.
- */
+// Mencoba menyambung ulang koneksi ke MQTT broker.
 void reconnect() {
 	while (!client.connected()) {
 		Serial.print("Mencoba koneksi ke MQTT broker...");
@@ -182,11 +168,7 @@ void reconnect() {
 	}
 }
 
-// ---------------------- FUNGSI PEMBACAAN DATA ----------------------
-
-/**
- * @brief Membaca tegangan dari pin analog dan menghitung status baterai (V & %).
- */
+// Membaca tegangan dari pin analog dan menghitung status baterai (V & %).
 void read_battery_status() {
 	int adcValue = analogRead(analogPin);
 	float nodeMcuVoltage = ((float)adcValue / 1024.0) * maxNodeMCUVoltage;
@@ -207,9 +189,7 @@ void read_battery_status() {
 	Serial.print("V | Persen: "); Serial.print(batteryPercentage); Serial.println("%");
 }
 
-/**
- * @brief Memproses data serial dari modul GPS dan menyimpan Latitude/Longitude.
- */
+// Memproses data serial dari modul GPS dan menyimpan Latitude/Longitude.
 void read_gps_data() {
 	while (ss.available() > 0) {
 		if (gps.encode(ss.read())) {
@@ -228,9 +208,7 @@ void read_gps_data() {
 	}
 }
 
-/**
- * @brief Mempublikasikan status (baterai & lokasi) ke topik MQTT dalam format JSON.
- */
+// Mempublikasikan status (baterai & lokasi) ke topik MQTT dalam format JSON.
 void publish_status() {
 	char payload[200];
 
